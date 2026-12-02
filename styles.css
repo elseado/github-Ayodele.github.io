@@ -108,3 +108,60 @@ body {
 .contact-links a b {
   color: #26756f;
 }
+
+
+/* Accessible text palette tuned for the cream background */
+:root {
+  --bg: #f5f4f0;
+  --panel: #ffffff;
+  --panel2: #eeede8;
+  --text: #26332e;
+  --muted: #59675f;
+  --line: #d8ddd6;
+  --cyan: #3f6858;
+  --blue: #496d60;
+  --green: #527653;
+}
+body { color: #26332e; }
+.site-header, .nav, .footer { color: #34443c; }
+.brand, .brand-mark, .footer .brand { color: #26332e; }
+.brand-sub, .nav, .hero-meta, .visual-caption, .ticker div,
+.section-heading .muted, .muted, .section-intro, .hero-lede,
+.about-text, .principles small, .timeline-body p, .timeline-body li,
+.project-content p, .project-note, .credential p, .learning-banner p,
+.skill-group p, .contact-inner p, .footer {
+  color: #59675f;
+}
+.eyebrow, .section-label, .project-type, .timeline-date,
+.principles span, .skill-icon { color: #426b59; }
+.hero h1, .section-heading h2, .contact-inner h2,
+.timeline-body h3, .project-content h3, .credential h3,
+.learning-banner h3, .skill-group h3, .principles strong {
+  color: #26332e;
+}
+.gradient-text { color: #426b59; }
+.nav a:hover, .footer a:hover, .contact-links a b,
+.contact-links a:hover b { color: #315c4b; }
+.nav-cta, .secondary { color: #315c4b; border-color: #8fa397; }
+.primary { background: #426b59; color: #ffffff; }
+.status-dot, .hero-meta i { background: #527653; }
+.tag, .chips span, .verified, .learning-status {
+  color: #3e6252;
+  border-color: #b9c8bd;
+}
+.project-card, .credential, .skill-group { background: #fffefa; }
+.project-art, .azure-art, .k8s-art, .ops-art, .devops-art {
+  background: #e8ebe5;
+}
+.art-top, .art-bottom, .terminal small, .pipeline-caption,
+.signal { color: #43564c; }
+.cloud-shape, .terminal span, .pipeline span { color: #3e6857; }
+.terminal { background: #f8f8f3; border-color: #cbd5cc; }
+.terminal b { color: #26332e; }
+.terminal i { color: #426b59; }
+.signal span, .pipeline span { border-color: #aebeb2; }
+.contact-section { background: #e8ede7; }
+.contact-links a span { color: #59675f; }
+.contact-links a b { color: #315c4b; }
+.site-header { background: rgba(245,244,240,.98); }
+.section-alt { background: #eeede8; }
