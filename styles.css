@@ -50,3 +50,61 @@ body{background:var(--bg);color:var(--text);font-family:var(--sans);line-height:
 .contact-links a b{color:var(--cyan)}
 .footer{color:#747b70}
 @media(max-width:800px){.site-header{background:var(--bg)}.nav{background:var(--bg)}.learning-list{grid-template-columns:1fr}}
+
+
+/* Requested cream background palette */
+body {
+  background: #f5f4f0;
+  color: #252b30;
+}
+
+.site-header {
+  background: rgba(245, 244, 240, 0.96);
+  border-bottom: 1px solid #deded8;
+}
+
+.section-alt {
+  background: #eeede8;
+  border-color: #deded8;
+}
+
+.ticker {
+  background: #e9e8e2;
+}
+
+.project-card,
+.credential,
+.skill-group {
+  background: #ffffff;
+}
+
+.project-art {
+  background: #e5e9e6;
+}
+
+.hero-lede,
+.about-text,
+.timeline-body p,
+.timeline-body li,
+.project-content p,
+.contact-inner p {
+  color: #59656c;
+}
+
+.chips span {
+  color: #526168;
+  border-color: #d5d9d5;
+}
+
+.section-heading .muted {
+  color: #68747b;
+}
+
+.contact-section {
+  background: #e8eeeb;
+  border-color: #d5ded9;
+}
+
+.contact-links a b {
+  color: #26756f;
+}
