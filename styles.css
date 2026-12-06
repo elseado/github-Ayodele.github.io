@@ -165,3 +165,30 @@ body { color: #26332e; }
 .contact-links a b { color: #315c4b; }
 .site-header { background: rgba(245,244,240,.98); }
 .section-alt { background: #eeede8; }
+
+
+/* Profile photo in the About section */
+.about-grid {
+  grid-template-columns: 220px minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 42px;
+}
+.about-photo {
+  width: 100%;
+  max-width: 220px;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: #e8ebe5;
+}
+.about-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+}
+@media (max-width: 800px) {
+  .about-grid { grid-template-columns: 1fr; gap: 28px; }
+  .about-photo { max-width: 190px; }
+}
