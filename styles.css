@@ -242,3 +242,7 @@ a:focus-visible,button:focus-visible{outline:3px solid #56816a;outline-offset:4p
 @media(max-width:800px){.site-header{height:74px}.hero{min-height:auto;padding-top:78px;padding-bottom:78px}.hero h1{font-size:clamp(43px,9vw,64px)}.section{padding-top:82px;padding-bottom:82px}.skills-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.nav{box-shadow:0 12px 20px rgba(30,45,35,.08)}}
 @media(max-width:560px){.hero{padding-top:64px;padding-bottom:65px}.hero h1{font-size:43px}.hero-lede{font-size:15px}.hero-actions{flex-wrap:wrap}.about-grid{grid-template-columns:1fr}.about-photo{max-width:190px}.principles{grid-column:auto}.project-content{padding:21px}.skills-grid{grid-template-columns:1fr}.skill-group{min-height:auto;padding:23px 20px}.credential{flex-wrap:wrap}.verified{margin-left:64px}.contact-section{padding:78px 0}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}}
+
+
+/* Selected repository links */
+.project-link{display:inline-flex;align-items:center;gap:.35rem;margin-top:1rem;color:#365c4b;font-size:.82rem;font-weight:700;text-decoration:none;border-bottom:1px solid rgba(54,92,75,.35);padding-bottom:.2rem;transition:color .2s ease,border-color .2s ease}.project-link:hover{color:#1f3d31;border-color:#1f3d31}
