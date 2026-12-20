@@ -2,34 +2,37 @@
 
 A hands-on backend infrastructure project inspired by the reliability requirements of AI voice applications. The service accepts simulated processing-task requests and exposes operational health information.
 
-> **Project status:** Phase 1 — Python, FastAPI and REST API. This is a learning/portfolio project, not a production service. Phase 1 uses temporary in-memory storage; data is lost when the process restarts. PostgreSQL is planned for Phase 2.
+> **Project status:** Phase 2 implementation — SQLAlchemy persistence with PostgreSQL support. Automated endpoint tests use an isolated in-memory SQLite database. PostgreSQL runtime verification is a separate validation step; do not treat it as complete until tested against a running PostgreSQL instance.
 
 ## Roadmap
 
 - [x] Phase 1: Python, FastAPI and REST API
-- [ ] Phase 2: PostgreSQL and separated storage
+- [x] Phase 2 implementation: SQLAlchemy database layer and persistent task records
+- [ ] Phase 2 validation: Run the service against PostgreSQL and verify persistence across restarts
 - [ ] Phase 3: Docker containerisation
 - [ ] Phase 4: Logging, metrics and health checks
 - [ ] Phase 5: Automated testing with GitHub Actions
 - [ ] Phase 6: Failure testing, alerting and recovery
 
-## Current architecture
+## Architecture
 
 ```mermaid
 flowchart TD
     Client[Simulated voice client] --> API[FastAPI application]
-    API --> Routes[REST endpoints]
-    Routes --> Memory[(Temporary in-memory task store)]
+    API --> Validation[Request validation]
+    Validation --> ORM[SQLAlchemy database layer]
+    ORM --> DB[(PostgreSQL)]
     API --> Health[/Health endpoint/]
+    Tests[Pytest] --> TestDB[(Isolated in-memory SQLite)]
 ```
 
-The in-memory store is deliberately temporary. Phase 2 will move persistence into PostgreSQL so application compute and data storage can be managed independently.
+The API and database are separate components. FastAPI handles HTTP requests, SQLAlchemy maps Python objects to database records, and PostgreSQL provides persistent storage. SQLite is the default local fallback so the API and automated tests can run before PostgreSQL is available.
 
 ## Requirements
 
 - Python 3.11 or newer
 - PowerShell on Windows, or a compatible terminal
-- Internet access to install Python packages
+- PostgreSQL 15 or newer for PostgreSQL runtime validation (or Docker in the next phase)
 
 ## Run locally (PowerShell)
 
@@ -42,6 +45,15 @@ python -m venv .venv
 python -m pip install -r requirements.txt
 python -m uvicorn main:app --reload
 ```
+
+By default, the application uses a local SQLite file named `tasks.db`. To use PostgreSQL, set the connection string before starting the API. Replace the example password with your own local database password:
+
+```powershell
+$env:DATABASE_URL = "postgresql+psycopg://app_user:change_me@localhost:5432/reliable_tasks"
+python -m uvicorn main:app --reload
+```
+
+The PostgreSQL database and user must exist before starting the service. Keep real credentials out of source control.
 
 Open the interactive API documentation at http://127.0.0.1:8000/docs.
 
@@ -64,23 +76,26 @@ Example request:
 
 ## Run tests
 
-In a second terminal, from this project directory:
+In the project directory with the virtual environment active:
 
 ```powershell
 python -m pytest -v
 ```
 
+Tests use an isolated in-memory SQLite database and do not require a running PostgreSQL server. They verify request validation, HTTP responses, task creation and retrieval through separate database sessions.
+
 ## Troubleshooting
 
 - **`python` is not recognised:** try `py --version` and use `py -m venv .venv` if the Python launcher is installed.
-- **Activation is blocked:** use the project environment's interpreter directly: `.\.venv\Scripts\python.exe -m pip install -r requirements.txt`, then `.\.venv\Scripts\python.exe -m uvicorn main:app --reload`. This avoids changing the machine-wide PowerShell execution policy.
-- **Port 8000 is busy:** stop the process using the port or run `python -m uvicorn main:app --reload --port 8001`.
-- **Import errors:** confirm the virtual environment is active and install dependencies with `python -m pip install -r requirements.txt`.
+- **Activation is blocked:** use the project environment's interpreter directly: `.\.venv\Scripts\python.exe -m pip install -r requirements.txt`.
+- **Port 8000 is busy:** run `python -m uvicorn main:app --reload --port 8001`.
+- **Database connection fails:** confirm PostgreSQL is running, the database and user exist, and `DATABASE_URL` contains the correct host, port, database and credentials.
+- **Import errors:** confirm the virtual environment is active and run `python -m pip install -r requirements.txt`.
 
 ## Evidence
 
-Test output, architecture updates and screenshots will be added as each phase is implemented and verified. Do not treat planned phases as completed.
+Record the actual test output and PostgreSQL persistence verification here after running them locally. Planned or unverified checks must not be described as completed.
 
 ## Learning outcomes
 
-The first phase demonstrates a small REST API, request validation with Pydantic, HTTP status codes, API documentation, a health endpoint and automated endpoint tests. The project will expand in later phases to cover persistent storage, containers, observability, CI and resilience testing.
+This phase introduces SQLAlchemy 2.x, ORM models, request-scoped database sessions, environment-based database configuration, transaction commits and isolated database tests. The project will next add containerisation, observability, CI and resilience testing.
