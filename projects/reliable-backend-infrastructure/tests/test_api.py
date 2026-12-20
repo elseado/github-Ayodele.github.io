@@ -1,23 +1,55 @@
+import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
+from sqlalchemy.pool import StaticPool
+from sqlalchemy.orm import sessionmaker
 
-from main import app, tasks
-
-client = TestClient(app)
-
-
-def setup_function() -> None:
-    # Keep each test independent while Phase 1 uses in-memory storage.
-    tasks.clear()
+from database import Base, get_db
+from main import app
 
 
-def test_home_reports_service_running() -> None:
+@pytest.fixture()
+def client():
+    # Each test gets a clean in-memory SQLite database. The application can
+    # use PostgreSQL through DATABASE_URL outside the test environment.
+    test_engine = create_engine(
+        "sqlite://",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
+    TestingSessionLocal = sessionmaker(
+        bind=test_engine,
+        autoflush=False,
+        autocommit=False,
+    )
+    Base.metadata.create_all(bind=test_engine)
+
+    def override_get_db():
+        db = TestingSessionLocal()
+        try:
+            yield db
+        finally:
+            db.close()
+
+    app.dependency_overrides[get_db] = override_get_db
+
+    with TestClient(app) as test_client:
+        yield test_client
+
+    app.dependency_overrides.clear()
+    Base.metadata.drop_all(bind=test_engine)
+    test_engine.dispose()
+
+
+def test_home_reports_service_running(client) -> None:
     response = client.get("/")
 
     assert response.status_code == 200
     assert response.json()["status"] == "running"
+    assert response.json()["phase"] == "2 - Persistent database storage"
 
 
-def test_health_endpoint_reports_healthy() -> None:
+def test_health_endpoint_reports_healthy(client) -> None:
     response = client.get("/health")
 
     assert response.status_code == 200
@@ -25,7 +57,7 @@ def test_health_endpoint_reports_healthy() -> None:
     assert "timestamp" in response.json()
 
 
-def test_create_and_retrieve_task() -> None:
+def test_create_and_retrieve_task(client) -> None:
     create_response = client.post(
         "/api/v1/tasks",
         json={"text": "Simulated voice transcription request"},
@@ -39,16 +71,31 @@ def test_create_and_retrieve_task() -> None:
 
     assert get_response.status_code == 200
     assert get_response.json()["id"] == created_task["id"]
+    assert get_response.json()["text"] == "Simulated voice transcription request"
 
 
-def test_retrieving_unknown_task_returns_404() -> None:
+def test_retrieving_unknown_task_returns_404(client) -> None:
     response = client.get("/api/v1/tasks/not-a-real-task")
 
     assert response.status_code == 404
     assert response.json()["detail"] == "Task not found"
 
 
-def test_task_text_is_required() -> None:
+def test_task_text_is_required(client) -> None:
     response = client.post("/api/v1/tasks", json={"text": ""})
 
     assert response.status_code == 422
+
+
+def test_task_is_stored_in_database(client) -> None:
+    create_response = client.post(
+        "/api/v1/tasks",
+        json={"text": "Verify database persistence"},
+    )
+    task_id = create_response.json()["id"]
+
+    # A separate request/session can retrieve the committed database record.
+    get_response = client.get(f"/api/v1/tasks/{task_id}")
+
+    assert get_response.status_code == 200
+    assert get_response.json()["id"] == task_id
