@@ -1,0 +1,41 @@
+
+flowchart TD
+    Client["Simulated voice client"]
+
+    subgraph Docker["Docker Compose Environment"]
+        API["FastAPI Application"]
+
+        Middleware["HTTP Middleware<br/>Request IDs and timing"]
+
+        Routes["REST API Endpoints"]
+
+        Health["/health<br/>Liveness"]
+        Ready["/ready<br/>Database readiness"]
+
+        Metrics["/metrics/<br/>Prometheus metrics"]
+
+        Logs["Structured JSON Logs"]
+
+        DB[("PostgreSQL 16<br/>Persistent Storage")]
+
+        Volume[("Docker Named Volume")]
+
+        API --> Middleware
+        Middleware --> Routes
+        Middleware --> Logs
+        Middleware --> Metrics
+
+        Routes --> DB
+        Ready --> DB
+        DB --- Volume
+
+        API --> Health
+        API --> Ready
+    end
+
+    Client --> API
+
+    classDef app fill:#e7f1ef,stroke:#26756f,color:#252b30
+    classDef data fill:#f5f4f0,stroke:#8b918f,color:#252b30
+    class API,Middleware,Routes,Health,Ready,Metrics,Logs app
+    class DB,Volume data

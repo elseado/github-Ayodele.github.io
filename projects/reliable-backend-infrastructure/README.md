@@ -173,3 +173,76 @@ docker compose up -d
 ```
 
 **Note:** The local `.env` file must not be committed to GitHub.
+
+## Phase 4: Observability and Operational Health
+
+Phase 4 introduces application observability features to make the API easier to monitor, troubleshoot, and operate.
+
+### Implemented features
+
+**1. Structured JSON logging**
+- Application logs are formatted as JSON.
+- Log entries include timestamps, severity levels, logger names, and messages.
+- HTTP request logs include request IDs, HTTP methods, endpoint names, response status codes, and request duration.
+- Task creation logs include task IDs.
+- Exceptions include traceback information.
+
+**2. Request ID tracking**
+- Each HTTP request receives a unique request ID.
+- The request ID is included in application logs.
+- The API returns the ID in the `X-Request-ID` response header.
+- This makes it easier to correlate individual requests during troubleshooting.
+
+**3. Prometheus metrics**
+- Exposes application metrics through `/metrics/`.
+- Tracks total HTTP requests using `http_requests_total`.
+- Measures request processing duration using `http_request_duration_seconds`.
+- Records request methods, endpoint templates, and HTTP response status codes.
+- Uses normalised route templates such as `/api/v1/tasks/{task_id}` to avoid creating separate metric series for individual task IDs.
+- Includes standard Python and process metrics.
+
+**4. Health and readiness checks**
+
+| Endpoint | Purpose |
+|---|---|
+| `/health` | Confirms that the application is responding. |
+| `/ready` | Executes a database query to verify database connectivity. |
+| `/metrics/` | Exposes Prometheus metrics. |
+
+The `/ready` endpoint returns HTTP 200 when the database is accessible and HTTP 503 when a database-related error prevents the readiness check.
+
+**5. Docker health monitoring**
+- Docker Compose uses `/ready` as the API container health check.
+- PostgreSQL has its own `pg_isready` health check.
+- The API service waits for PostgreSQL to become healthy before starting.
+
+### Phase 4 validation
+
+The following checks were completed successfully:
+
+- All 7 automated API tests passed.
+- Structured JSON application logs were verified.
+- HTTP request IDs and response headers were verified.
+- Prometheus request counters and duration histograms were inspected.
+- Endpoint normalisation was verified.
+- `/health` and `/ready` returned successful responses.
+- Docker API and PostgreSQL containers reported healthy.
+- Docker health-check history showed successful executions with zero consecutive failures.
+
+### Validation commands
+
+```powershell
+python -m pytest -v
+docker compose up -d --build
+docker compose ps
+docker compose logs api --tail 20
+Invoke-RestMethod http://localhost:8000/health
+Invoke-RestMethod http://localhost:8000/ready
+Invoke-WebRequest -UseBasicParsing http://localhost:8000/metrics/
+```
+
+### Current observability scope
+
+The application exposes Prometheus-compatible metrics and structured logs. A separate Prometheus server, Grafana dashboards, centralised log aggregation, and production alerting rules have not yet been implemented.
+
+---
