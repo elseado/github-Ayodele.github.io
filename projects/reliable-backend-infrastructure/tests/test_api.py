@@ -46,7 +46,7 @@ def test_home_reports_service_running(client) -> None:
 
     assert response.status_code == 200
     assert response.json()["status"] == "running"
-    assert response.json()["phase"] == "2 - Persistent database storage"
+    assert response.json()["phase"] == "4 - Observability"
 
 
 def test_health_endpoint_reports_healthy(client) -> None:
@@ -56,6 +56,12 @@ def test_health_endpoint_reports_healthy(client) -> None:
     assert response.json()["status"] == "healthy"
     assert "timestamp" in response.json()
 
+def test_readiness_endpoint_reports_database_connected(client) -> None:
+    response = client.get("/ready")
+
+    assert response.status_code == 200
+    assert response.json()["status"] == "ready"
+    assert response.json()["database"] == "connected"
 
 def test_create_and_retrieve_task(client) -> None:
     create_response = client.post(
@@ -99,3 +105,12 @@ def test_task_is_stored_in_database(client) -> None:
 
     assert get_response.status_code == 200
     assert get_response.json()["id"] == task_id
+
+def test_response_includes_request_id(client) -> None:
+    response = client.get("/health")
+
+    request_id = response.headers.get("X-Request-ID")
+
+    assert request_id is not None
+    assert len(request_id) == 36
+    assert response.status_code == 200
