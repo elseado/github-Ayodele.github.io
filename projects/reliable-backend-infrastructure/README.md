@@ -99,3 +99,77 @@ Record the actual test output and PostgreSQL persistence verification here after
 ## Learning outcomes
 
 This phase introduces SQLAlchemy 2.x, ORM models, request-scoped database sessions, environment-based database configuration, transaction commits and isolated database tests. The project will next add containerisation, observability, CI and resilience testing.
+
+
+## Phase 3: Docker Containerisation
+
+The application and PostgreSQL database are containerised and
+managed using Docker Compose.
+
+### Implementation
+
+- Created a Dockerfile using Python 3.13 slim.
+- Added a .dockerignore file to exclude unnecessary files
+  and local secrets from the Docker build context.
+- Configured Docker Compose to manage FastAPI and PostgreSQL.
+- Configured internal container networking.
+- Added PostgreSQL and API health checks.
+- Configured environment-based database credentials.
+- Added a named Docker volume for persistent PostgreSQL storage.
+- Configured automatic container restart policies.
+
+### Deployment
+
+Create a local `.env` file:
+
+```env
+POSTGRES_USER=appuser
+POSTGRES_PASSWORD=your_local_password
+POSTGRES_DB=reliable_backend
+```
+
+Build and start:
+
+```powershell
+docker compose build
+docker compose up -d
+docker compose ps
+```
+
+### Verification and Testing
+
+The following tests were completed successfully:
+
+1. Docker image built successfully.
+2. FastAPI container started and reported healthy.
+3. PostgreSQL container started and reported healthy.
+4. Created a task through the containerised API.
+5. Retrieved the task from PostgreSQL.
+6. Restarted the API container and verified data persistence.
+7. Restarted the complete Docker Compose environment and
+   verified the same task remained available.
+8. Inspected API and PostgreSQL logs with no visible
+   startup or database connection errors.
+
+### Data Persistence
+
+PostgreSQL data is stored in a named Docker volume:
+
+`postgres_data`
+
+This keeps database storage independent of the lifecycle
+of the API and PostgreSQL containers.
+
+To stop the environment without deleting database data:
+
+```powershell
+docker compose down
+```
+
+To restart:
+
+```powershell
+docker compose up -d
+```
+
+**Note:** The local `.env` file must not be committed to GitHub.
