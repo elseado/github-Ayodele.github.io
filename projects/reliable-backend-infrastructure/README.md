@@ -2,17 +2,16 @@
 
 A hands-on backend infrastructure project inspired by the reliability requirements of AI voice applications. The service accepts simulated processing-task requests and exposes operational health information.
 
-> **Project status:** Phase 2 implementation — SQLAlchemy persistence with PostgreSQL support. Automated endpoint tests use an isolated in-memory SQLite database. PostgreSQL runtime verification is a separate validation step; do not treat it as complete until tested against a running PostgreSQL instance.
+> **Project status:** Phases 1Ã¢â‚¬â€œ5 completed. Phase 6 implementation and validation completed locally; documentation and pull request preparation are in progress.
 
 ## Roadmap
 
 - [x] Phase 1: Python, FastAPI and REST API
-- [x] Phase 2 implementation: SQLAlchemy database layer and persistent task records
-- [ ] Phase 2 validation: Run the service against PostgreSQL and verify persistence across restarts
-- [ ] Phase 3: Docker containerisation
-- [ ] Phase 4: Logging, metrics and health checks
-- [ ] Phase 5: Automated testing with GitHub Actions
-- [ ] Phase 6: Failure testing, alerting and recovery
+- [x] Phase 2: SQLAlchemy persistence and PostgreSQL validation
+- [x] Phase 3: Docker containerisation and persistent storage
+- [x] Phase 4: Structured logging, Prometheus metrics and health checks
+- [x] Phase 5: GitHub Actions CI and automated Docker image build
+- [x] Phase 6: Infrastructure failure testing and recovery validation
 
 ## Architecture
 
@@ -62,10 +61,11 @@ Open the interactive API documentation at http://127.0.0.1:8000/docs.
 | Method | Endpoint | Purpose |
 | --- | --- | --- |
 | GET | `/` | Service information |
-| GET | `/health` | Basic application health response |
+| GET | `/health` | Application liveness |
+| GET | `/ready` | Database readiness |
+| GET | `/metrics/` | Prometheus metrics |
 | POST | `/api/v1/tasks` | Create a simulated task |
 | GET | `/api/v1/tasks/{task_id}` | Retrieve a task |
-
 Example request:
 
 ```json
@@ -246,3 +246,82 @@ Invoke-WebRequest -UseBasicParsing http://localhost:8000/metrics/
 The application exposes Prometheus-compatible metrics and structured logs. A separate Prometheus server, Grafana dashboards, centralised log aggregation, and production alerting rules have not yet been implemented.
 
 ---
+
+## Phase 5: GitHub Actions Continuous Integration
+
+GitHub Actions automates testing and Docker image build validation whenever changes are pushed or pull requests are opened.
+
+### Implemented features
+
+- Automated Python test execution using pytest.
+- Dependency installation using a hash-locked requirements file.
+- Linux-compatible dependency locking.
+- Docker image build validation using Docker Buildx.
+- Pinned GitHub Actions dependencies using commit SHAs.
+
+### Validation
+
+- GitHub Actions workflow completed successfully.
+- Automated tests passed.
+- Docker image build completed successfully.
+- SonarCloud Quality Gate passed.
+
+The workflow validates the application and its container image. It does not deploy the application to a production environment.
+
+## Phase 6: Infrastructure Reliability and Failure Testing
+
+Phase 6 validates application behaviour during database failures and recovery.
+
+### Implemented failure tests
+
+Automated tests simulate database unavailability through a FastAPI dependency override.
+
+The tests verify:
+
+- `/ready` returns HTTP 503 when database access fails.
+- `/health` remains HTTP 200 during the simulated database failure.
+- Existing API functionality remains covered by the automated test suite.
+
+### PostgreSQL runtime recovery validation
+
+A separate runtime experiment was performed against PostgreSQL 16 running in Docker Compose.
+
+The experiment:
+
+1. Created a task through the API.
+2. Stopped the PostgreSQL container using `docker compose stop db`.
+3. Verified that `/ready` returned HTTP 503.
+4. Restarted PostgreSQL using `docker compose start db`.
+5. Verified that `/ready` returned `ready` and `connected`.
+6. Retrieved the original task successfully after recovery.
+
+### Recovery evidence
+
+Task ID:
+
+`f2bdb7e2-a4f7-4b6b-b456-964e8261bb3d`
+
+Task text:
+
+`Phase 6 automated recovery and persistence validation`
+
+The task remained retrievable after PostgreSQL restarted, demonstrating persistence across the container stop/start operation.
+
+### Recovery commands
+
+```powershell
+docker compose stop db
+Invoke-RestMethod http://localhost:8000/ready
+
+docker compose start db
+docker compose ps
+
+Invoke-RestMethod http://localhost:8000/ready
+Invoke-RestMethod -Uri "http://localhost:8000/api/v1/tasks/$taskId"
+```
+
+### Scope and limitations
+
+This validation demonstrates recovery after a manual PostgreSQL container restart and confirms that previously committed task data remains available.
+
+It does not demonstrate automatic database failover, high availability, automated recovery orchestration, or recovery from every possible database/network failure scenario. Production alerting and monitoring integrations remain future improvements.

@@ -114,3 +114,45 @@ def test_response_includes_request_id(client) -> None:
     assert request_id is not None
     assert len(request_id) == 36
     assert response.status_code == 200
+
+def test_readiness_returns_503_when_database_is_unavailable(
+    client
+) -> None:
+    from sqlalchemy.exc import SQLAlchemyError
+
+    from main import get_db
+
+    def failing_get_db():
+        class FailingDatabaseSession:
+            def execute(self, statement):
+                raise SQLAlchemyError("Simulated database failure")
+
+        yield FailingDatabaseSession()
+
+    app.dependency_overrides[get_db] = failing_get_db
+
+    response = client.get("/ready")
+
+    assert response.status_code == 503
+    assert response.json()["detail"] == "Database is unavailable"
+
+def test_health_remains_healthy_when_database_is_unavailable(
+    client
+    ) -> None:
+    from sqlalchemy.exc import SQLAlchemyError
+
+    from main import get_db
+
+    def failing_get_db():
+        class FailingDatabaseSession:
+            def execute(self, statement):
+                raise SQLAlchemyError("Simulated database failure")
+
+        yield FailingDatabaseSession()
+
+    app.dependency_overrides[get_db] = failing_get_db
+
+    response = client.get("/health")
+
+    assert response.status_code == 200
+    assert response.json()["status"] == "healthy"
