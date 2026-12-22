@@ -12,10 +12,13 @@ ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
 
 # Copy dependency list first
-COPY requirements.txt .
+COPY requirements.lock .
 
 # Install application dependencies
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir --disable-pip-version-check \
+    --require-hashes \
+    --only-binary=:all: \
+    -r requirements.lock
 
 # Copy application source code
 COPY . .
